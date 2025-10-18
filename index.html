@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>معلومات عن العواصم العربية</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌍 معلومات العواصم العربية</h1>
+            <p class="description">استكشف العواصم العربية اعرف المزيد عن الطقس والوقت </p>
+            <!-- <div class="capital-list">
+                <span class="capital-tag" onclick="setCity('دمشق')">دمشق</span>
+                <span class="capital-tag" onclick="setCity('القدس')">القدس</span>
+                <span class="capital-tag" onclick="setCity('طرابلس')">طرابلس</span>
+                <span class="capital-tag" onclick="setCity('المنامة')">المنامة</span>
+                <span class="capital-tag" onclick="setCity('بيروت')">بيروت</span>
+                <span class="capital-tag" onclick="setCity('الكويت')">الكويت</span>
+            </div> -->
+        </header>
+        
+        <div>
+            <p class="note"> لطفاً ادخل أولاً عاصمة ما في صندوق البحث ليتم بعدها تفعيل القائمة المنسدلة </p>
+            <p class="note2"> "دمشق" مثلاً </p>
+            <p class="note3"> الان يمكنك الاختيار من القائمة</p>
+        </div>
+
+        <section class="search-section">
+            <div class="search-box">
+                <input type="text" id="cityInput" placeholder="اكتب اسم العاصمة العربية...">
+                <button id="searchBtn">🔍 ابحث</button>
+            </div>
+        </section>
+
+        <div class="dropdown-section">
+            <button class="dropdown-btn" onclick="toggleDropdown()">
+                📋 اختر من قائمة العواصم
+            <span class="arrow">▼</span>
+            </button>
+            <div class="dropdown-content" id="capitalDropdown">
+                <input type="text" class="dropdown-search" placeholder="🔍 ابحث عن عاصمة..." onkeyup="filterCapitals()">
+                <div class="dropdown-list" id="capitalList"> </div>
+            </div>
+</div>
+        
+        <div class="loading">
+            <div class="spinner"></div>
+            <p>جاري جلب المعلومات...</p>
+        </div>
+        
+        <div class="error-message" id="errorMessage">
+            ⚠️ لم نتمكن من العثور على المعلومات لهذه العاصمة
+        </div>
+        
+        <section class="result-section" id="resultSection">
+            <div class="city-header">
+                <h2 id="cityTitle">العاصمة</h2>
+                <p id="countrySubtitle">البلد</p>
+            </div>
+            
+            <div class="city-info">
+                <div class="info-card">
+                    <h3>📊 المعلومات الأساسية</h3>
+                    <div class="info-item">
+                        <span class="label">العاصمة:</span>
+                        <span class="value" id="cityName">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">البلد:</span>
+                        <span class="value" id="country">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">👥 السكان:</span>
+                        <span class="value" id="population">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">🕒 التوقيت:</span>
+                        <span class="value" id="currentTime">-</span>
+                    </div>
+                </div>
+                
+                <div class="info-card">
+                    <h3>🌤️ حالة الطقس</h3>
+                    <div class="weather-icon" id="weatherIcon">⛅</div>
+                    <div class="weather-details">
+                        <div class="info-item">
+                            <span class="label">الحالة:</span>
+                            <span class="value" id="weatherCondition">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">🌡️ درجة الحرارة:</span>
+                            <span class="value" id="temperature">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">💧 الرطوبة:</span>
+                            <span class="value" id="humidity">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">💨 سرعة الرياح:</span>
+                            <span class="value" id="windSpeed">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="image-section">
+                <h3>🏙️ صورة العاصمة</h3>
+                <img id="cityImage" class="city-image" src="" alt="صورة العاصمة" onerror="this.src='https://images.unsplash.com/photo-1488646953014-85cb44e25828?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80'">
+            </div>
+        </section>
+    </div>
+    <footer>
+        <p class="Developer"> <br>  <br><br> <br><B> تم تطوير هذا الموقع من قبل المبرمجة غفران الساعور</B></p>
+    </footer>
+    <script>
+        // بيانات جميع العواصم العربية فقط
+        const arabCapitals = {
+            "الرياض": { 
+                country: "المملكة العربية السعودية", 
+                timezone: "Asia/Riyadh",
+                population: "8.0 مليون",
+                image: "https://tse1.mm.bing.net/th/id/OIP.uiw-81sf89uRbkfOg48H6wHaHa?cb=12ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            "القاهرة": { 
+                country: "مصر", 
+                timezone: "Africa/Cairo",
+                population: "9.5 مليون",
+                image: "https://thvnext.bing.com/th/id/OIP.CkpaLY2S5Mlb4o3i61IYggHaE3?o=7&cb=12rm=3&ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            "الرباط": { 
+                country: "المغرب", 
+                timezone: "Africa/Casablanca",
+                population: "1.8 مليون",
+                image: "https://thvnext.bing.com/th/id/OIP.hcmr5rOxENk3WJ3xGjzkYwHaE8?o=7&cb=12rm=3&ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            "الجزائر": { 
+                country: "الجزائر", 
+                timezone: "Africa/Algiers",
+                population: "4.5 مليون",
+                image: "https://thvnext.bing.com/th/id/OIP.xIUDYeOfUZAqencRABaP8gHaE7?o=7&cb=12rm=3&ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            "بغداد": { 
+                country: "العراق", 
+                timezone: "Asia/Baghdad",
+                population: "8.1 مليون",
+                image: "https://th.bing.com/th/id/R.226b9a882072d8ff3e83a42e2670165a?rik=m%2bEyWGXe9u2uDw&riu=http%3a%2f%2falmerja.com%2fazaat%2fmedea%2fimagandvideo%2fs16958962143042272269.jpg&ehk=n9WcMWfQLJWb7zCXhSph0cCHJ8EQubl2wJolqVrlyBc%3d&risl=&pid=ImgRaw&r=0"
+            },
+            "عمان": { 
+                country: "الأردن", 
+                timezone: "Asia/Amman",
+                population: "4.0 مليون",
+                image: "https://alrai.com/uploads/images/2019/06/27/172808.jpg"
+            },
+            "تونس": { 
+                country: "تونس", 
+                timezone: "Africa/Tunis",
+                population: "2.3 مليون",
+                image: "https://tse3.mm.bing.net/th/id/OIP.CRaPRMUa9TJ9k6mCB6FS_AHaES?cb=12ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            "الكويت": { 
+                country: "الكويت", 
+                timezone: "Asia/Kuwait",
+                population: "2.8 مليون",
+                image: "https://i.pinimg.com/originals/fd/26/b4/fd26b4f96f396f1a977057bc61213f67.jpg"
+            },
+            "الدوحة": { 
+                country: "قطر", 
+                timezone: "Asia/Qatar",
+                population: "1.8 مليون",
+                image: "https://tse4.mm.bing.net/th/id/OIP.VbnYPnjhk-pF3l8jvReC1wHaFj?cb=12ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            "المنامة": { 
+                country: "البحرين", 
+                timezone: "Asia/Bahrain",
+                population: "0.6 مليون",
+                image: "https://sa2eh.awicdn.com/site-images/sites/default/files/sa2eh-prod/article/6/0/586084/0a833ba00a62525e9cff22077197e97d0ce1d02e-230523083529.jpeg?preset=article-main-img&save-png=1&rnd=211320212SA2EH"
+            },
+            "مسقط": { 
+                country: "سلطنة عمان", 
+                timezone: "Asia/Muscat",
+                population: "1.4 مليون",
+                image: "https://static.sayidaty.net/styles/1375_scale/public/2024-01/319051.jpg"
+            },
+            "الخرطوم": { 
+                country: "السودان", 
+                timezone: "Africa/Khartoum",
+                population: "5.2 مليون",
+                image: "https://tse1.mm.bing.net/th/id/OIP.LwNa3oikHm52DLYTJGoOYwHaEP?cb=12ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            "صنعاء": { 
+                country: "اليمن", 
+                timezone: "Asia/Aden",
+                population: "3.9 مليون",
+                image: "https://th.bing.com/th/id/R.9784730585b16f0970a39b7854adc407?rik=TAkX6yOlZ%2fOYvA&riu=http%3a%2f%2fimagess.net%2fwp-content%2fuploads%2f2017%2f03%2f2782.jpg&ehk=kljW9ytb4VsCuX4xg5o7%2bteYAJN4OkkJpkpXRCOm3vo%3d&risl=&pid=ImgRaw&r=0"
+            },
+            "طرابلس": { 
+                country: "ليبيا", 
+                timezone: "Africa/Tripoli",
+                population: "2.2 مليون",
+                image: "https://www.bing.com/th/id/OIP.JrUoCuDcilzRCeNRd-QWQwHaHZ?w=189&h=211&c=8&rs=1&qlt=90&o=6&cb=12&dpr=1.6&pid=3.1&rm=2&ucfimg=1"
+            },
+            "مقديشو": { 
+                country: "الصومال", 
+                timezone: "Africa/Mogadishu",
+                population: "2.1 مليون",
+                image: "https://almalomat.com/wp-content/uploads/2018/03/image-8.jpg"
+            },
+            "نواكشوط": { 
+                country: "موريتانيا", 
+                timezone: "Africa/Nouakchott",
+                population: "1.3 مليون",
+                image: "https://www.bing.com/th/id/OIP.iMW9bNcDjh5GVQG5bvt8HgHaFF?w=248&h=211&c=8&rs=1&qlt=90&o=6&cb=12&dpr=1.6&pid=3.1&rm=2&ucfimg=1"
+            },
+            "جيبوتي": { 
+                country: "جيبوتي", 
+                timezone: "Africa/Djibouti",
+                population: "0.6 مليون",
+                image: "https://mufahras.com/wp-content/uploads/2021/09/bxjkdkh.jpg"
+            },
+            "دمشق": { 
+                country: "سوريا", 
+                timezone: "Asia/Damascus",
+                population: "2.5 مليون",
+                image: "https://th.bing.com/th/id/R.111c12270b7b5922f23fcef883fddc3f?rik=qp%2fbSwRKq4mLgQ&riu=http%3a%2f%2f2.bp.blogspot.com%2f-4taQfrllvaE%2fUwnEDdbodmI%2fAAAAAAAAAfk%2fEEH4PhHY2Eg%2fs1600%2f1656009_456901731078024_751655482_n.jpg&ehk=JLDB8W4Mgu5mrGiEQ7CDHNZd7tqR1Pzmq1gB6P0PgFg%3d&risl=&pid=ImgRaw&r=0"
+            },
+            "بيروت": { 
+                country: "لبنان", 
+                timezone: "Asia/Beirut",
+                population: "2.4 مليون",
+                image: "https://thvnext.bing.com/th/id/OIP.dJNENkLek3a7hSat4WoYbQHaEw?w=285&h=183&c=7&r=0&o=7&cb=12&dpr=1.6&pid=1.7&rm=3&ucfimg=1"
+            },
+            "القدس": { 
+                country: "فلسطين", 
+                timezone: "Asia/Jerusalem",
+                population: "0.9 مليون",
+                image: "https://tse3.mm.bing.net/th/id/OIP.O3JkdZCEQCS-I-J27ZMUVgHaE7?cb=12ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3"
+            },
+            "موروني": { 
+                country: "جزر القمر", 
+                timezone: "Indian/Comoro",
+                population: "0.1 مليون",
+                image: "https://www.bing.com/th/id/OIP.qTpCaEmTppQqU-_21STYEwHaFj?w=264&h=211&c=8&rs=1&qlt=90&o=6&cb=12&dpr=1.6&pid=3.1&rm=2&ucfimg=1"
+            }
+        };
+
+        // عناصر DOM
+        const cityInput = document.getElementById('cityInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const resultSection = document.getElementById('resultSection');
+        const errorMessage = document.getElementById('errorMessage');
+        const loading = document.querySelector('.loading');
+
+        // عناصر النتائج
+        const cityTitle = document.getElementById('cityTitle');
+        const countrySubtitle = document.getElementById('countrySubtitle');
+        const cityName = document.getElementById('cityName');
+        const country = document.getElementById('country');
+        const population = document.getElementById('population');
+        const currentTime = document.getElementById('currentTime');
+        const weatherCondition = document.getElementById('weatherCondition');
+        const temperature = document.getElementById('temperature');
+        const humidity = document.getElementById('humidity');
+        const windSpeed = document.getElementById('windSpeed');
+        const weatherIcon = document.getElementById('weatherIcon');
+        const cityImage = document.getElementById('cityImage');
+
+        // متغير لتخزين مؤقت التحديث
+        let timeInterval;
+
+        // أحداث البحث
+        searchBtn.addEventListener('click', searchCity);
+        cityInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') searchCity();
+        });
+
+        // دالة البحث
+        function searchCity() {
+            const city = cityInput.value.trim();
+            
+            if (!city) {
+                showError('يرجى إدخال اسم العاصمة');
+                return;
+            }
+            
+            if (!arabCapitals[city]) {
+                showError('العاصمة غير موجودة في قاعدة البيانات');
+                return;
+            }
+            
+            loading.style.display = 'block';
+            resultSection.style.display = 'none';
+            errorMessage.style.display = 'none';
+            
+            // إلغاء المؤقت السابق إذا كان موجوداً
+            if (timeInterval) {
+                clearInterval(timeInterval);
+            }
+            
+            fetchCityData(city);
+        }
+
+        // جلب بيانات المدينة
+        function fetchCityData(city) {
+            const cityData = arabCapitals[city];
+            
+            // تحديث المعلومات الأساسية
+            cityTitle.textContent = city;
+            countrySubtitle.textContent = cityData.country;
+            cityName.textContent = city;
+            country.textContent = cityData.country;
+            population.textContent = cityData.population;
+            
+            // تحديث الوقت
+            updateCurrentTime(cityData.timezone);
+            
+            // تحديث الصورة
+            cityImage.src = cityData.image;
+            cityImage.alt = `صورة لمدينة ${city}`;
+            
+            // محاكاة بيانات الطقس
+            simulateWeatherData(city);
+            
+            // إظهار النتائج
+            setTimeout(() => {
+                loading.style.display = 'none';
+                resultSection.style.display = 'block';
+            }, 1000);
+        }
+
+        // تحديث الوقت (مصحح)
+        function updateCurrentTime(timezone) {
+            try {
+                const options = {
+                    timeZone: timezone,
+                    hour12: true,
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                };
+                
+                const formatter = new Intl.DateTimeFormat('ar-EG', options);
+                
+                function updateTime() {
+                    const now = new Date();
+                    currentTime.textContent = formatter.format(now);
+                }
+                
+                updateTime();
+                timeInterval = setInterval(updateTime, 1000);
+                
+            } catch (error) {
+                console.error('خطأ في الوقت:', error);
+                currentTime.textContent = 'غير متوفر';
+            }
+        }
+
+        // محاكاة بيانات الطقس
+        function simulateWeatherData(city) {
+            const conditions = [
+                { type: 'صافي', icon: '☀️', temp: [28, 35], humidity: [30, 45], wind: [5, 15] },
+                { type: 'غائم', icon: '☁️', temp: [22, 28], humidity: [50, 65], wind: [10, 20] },
+                { type: 'ممطر', icon: '🌧️', temp: [18, 24], humidity: [70, 85], wind: [15, 25] },
+                { type: 'عاصف', icon: '💨', temp: [25, 32], humidity: [40, 55], wind: [20, 30] }
+            ];
+            
+            const randomCondition = conditions[Math.floor(Math.random() * conditions.length)];
+            const temp = Math.floor(Math.random() * (randomCondition.temp[1] - randomCondition.temp[0])) + randomCondition.temp[0];
+            const hum = Math.floor(Math.random() * (randomCondition.humidity[1] - randomCondition.humidity[0])) + randomCondition.humidity[0];
+            const wind = (Math.random() * (randomCondition.wind[1] - randomCondition.wind[0]) + randomCondition.wind[0]).toFixed(1);
+            
+            weatherCondition.textContent = randomCondition.type;
+            temperature.textContent = `${temp}°C`;
+            humidity.textContent = `${hum}%`;
+            windSpeed.textContent = `${wind} كم/ساعة`;
+            weatherIcon.textContent = randomCondition.icon;
+        }
+
+        // تعيين المدينة من القائمة
+        function setCity(city) {
+            cityInput.value = city;
+            // لا نبحث تلقائياً، نترك المستخدم ينقر على ابحث
+        }
+
+        // عرض الخطأ
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            resultSection.style.display = 'none';
+            loading.style.display = 'none';
+        }
+        // دوال القائمة المنسدلة
+function toggleDropdown() {
+    const dropdown = document.getElementById('capitalDropdown');
+    const arrow = document.querySelector('.arrow');
+    
+    dropdown.classList.toggle('show');
+    arrow.classList.toggle('rotate');
+    
+    // إذا كانت القائمة مفتوحة، ضع قائمة العواصم
+    if (dropdown.classList.contains('show')) {
+        populateCapitalList();
+    }
+}
+
+function populateCapitalList() {
+    const capitalList = document.getElementById('capitalList');
+    capitalList.innerHTML = '';
+    
+    // احصل على أسماء جميع العواصم و رتبها أبجدياً
+    const capitals = Object.keys(arabCapitals).sort();
+    
+    capitals.forEach(capital => {
+        const option = document.createElement('div');
+        option.className = 'capital-option';
+        option.textContent = capital;
+        option.onclick = () => selectCapital(capital);
+        capitalList.appendChild(option);
+    });
+}
+
+function selectCapital(capital) {
+    // ضع العاصمة في صندوق البحث وأغلق القائمة
+    cityInput.value = capital;
+    closeDropdown();
+    
+    // ضع التركيز على زر البحث
+    searchBtn.focus();
+}
+
+function filterCapitals() {
+    const searchTerm = document.querySelector('.dropdown-search').value.toLowerCase();
+    const options = document.querySelectorAll('.capital-option');
+    
+    options.forEach(option => {
+        const capitalName = option.textContent.toLowerCase();
+        if (capitalName.includes(searchTerm)) {
+            option.style.display = 'block';
+        } else {
+            option.style.display = 'none';
+        }
+    });
+}
+
+function closeDropdown() {
+    const dropdown = document.getElementById('capitalDropdown');
+    const arrow = document.querySelector('.arrow');
+    
+    dropdown.classList.remove('show');
+    arrow.classList.remove('rotate');
+    
+    // امسح حقل البحث
+    document.querySelector('.dropdown-search').value = '';
+}
+
+// أغلق القائمة عند النقر خارجها
+document.addEventListener('click', function(event) {
+    const dropdown = document.getElementById('capitalDropdown');
+    const dropdownBtn = document.querySelector('.dropdown-btn');
+    
+    if (!dropdown.contains(event.target) && !dropdownBtn.contains(event.target)) {
+        closeDropdown();
+    }
+});
+        // تحميل أولي
+        window.addEventListener('load', function() {
+            cityInput.focus();
+        });
+    </script>
+</body>
+</html> 
